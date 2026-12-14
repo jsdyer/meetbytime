@@ -1,16 +1,51 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "meetbytime",
+  "title": "Meet by Time",
+  "description": "Compare Halifax and Dartmouth meeting places by bus or ferry. Pick two starting stops and see when both people could arrive.",
+  "category": "places",
+  "tags": [
+    "Halifax",
+    "Dartmouth",
+    "meeting point",
+    "transit",
+    "travel time",
+    "bus",
+    "ferry",
+    "GTFS"
+  ],
+  "icon": "map",
+  "url": "/meetbytime/",
+  "source": "https://github.com/jsdyer/meetbytime",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Daily Halifax Transit schedules supply stop times, routes and service exceptions. The comparison includes initial waits and estimated walks at selected meeting places.",
+    "cadence": "Daily",
+    "probes": [
+      {
+        "label": "Schedule edition",
+        "url": "https://coolcode.ca/meetbytime/status.json",
+        "path": [
+          "start"
+        ],
+        "end_path": [
+          "through"
+        ]
+      },
+      {
+        "label": "Schedule downloaded",
+        "url": "https://coolcode.ca/meetbytime/status.json",
+        "path": [
+          "retrieved"
+        ],
+        "count_at": {
+          "path": [
+            "stops"
+          ],
+          "unit": "stops"
+        }
+      }
+    ]
   }
 }

@@ -1,40 +1,82 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="lagoon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <meta name="referrer" content="no-referrer">
+  <title>Find a meeting place by Halifax bus or ferry · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap top"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions</a></div></header>
+<main id="main" class="wrap">
+  <div class="intro">
+    <div><span class="cap">Halifax Transit &nbsp; / &nbsp; Timetable planner</span>
+      <h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p>{{COMMITMENTS}}
+    </div>
+    <svg class="paths" aria-hidden="true" width="206" height="95" viewBox="0 0 206 95" fill="none">
+      <path d="M17 18H70L100 48H188" stroke="#55e9cc" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M17 78H70L100 48" stroke="#ffb792" stroke-width="8" stroke-linejoin="round"/>
+      <g fill="#142943" stroke-width="5"><circle cx="17" cy="18" r="11" stroke="#55e9cc"/><circle cx="17" cy="78" r="11" stroke="#ffb792"/><circle cx="101" cy="48" r="9" stroke="white"/><circle cx="188" cy="48" r="11" stroke="#55e9cc"/></g>
+      <path d="M141 45v6M159 45v6" stroke="#142943" stroke-width="4"/>
+    </svg>
+  </div>
+  <form id="planner" hidden autocomplete="off">
+    <div class="inputs">
+      <div class="stop"><label for="a"><span class="dot a">A</span> First stop</label><input type="search" id="a" required maxlength="100" list="alist" placeholder="Number or street" aria-describedby="aName"><datalist id="alist"></datalist><small id="aName"></small></div>
+      <div class="stop"><label for="b"><span class="dot b">B</span> Second stop</label><input type="search" id="b" required maxlength="100" list="blist" placeholder="Number or street" aria-describedby="bName"><datalist id="blist"></datalist><small id="bName"></small></div>
+      <div><label for="date">Date</label><input type="date" id="date" required></div>
+      <div><label for="time">Ready at</label><input type="time" id="time" required><small>Halifax local time</small></div>
+      <button class="primary" type="submit">Compare →</button>
+    </div>
+    <div class="options">
+      <div class="quick" id="examples"><span>Try</span></div>
+      <label class="switch"><input type="checkbox" id="changes" checked> Allow one transfer</label>
+    </div>
+    <details id="custom"><summary>Also compare a specific meeting stop</summary>
+      <div class="stop"><label for="extra">Optional destination</label><input type="search" id="extra" maxlength="100" list="extralist" aria-describedby="extraName" placeholder="Number or street"><datalist id="extralist"></datalist><small id="extraName"></small></div>
+      <p>Each person must reach this exact stop. We add no final walk for this option. Press Compare to update.</p>
+    </details>
+  </form>
+  <noscript>Enable JavaScript to compare itineraries. The official schedule and transit links are below.</noscript>
+  <p id="status" role="status" aria-live="polite">Opening the saved Halifax bus and ferry timetable…</p>
+  <section id="results" hidden aria-labelledby="destination">
+    <article class="choice">
+      <div class="summary">
+        <div><div id="rank" class="cap"></div><h2 id="destination"></h2><p id="area"></p></div>
+        <div class="meet"><span class="cap">Meet at</span><strong id="when"></strong><span id="wait"></span></div>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+      <div class="comparison" id="chart"></div><a class="more" href="#places">Compare the other meeting places ↓</a>
+      <div id="trips"></div>
+      <div class="actions"><button type="button" id="share">Copy this plan</button><button type="button" id="print">Print</button>
+        <span id="shared" role="status"></span></div>
+      <input id="fallback" readonly hidden aria-label="Link to copy">
+    </article>
+    <aside class="ranking" id="places"><h2>Compare places</h2>
+      <p>Shortest time until both arrive, then lowest combined travel time. Select a place to see the trips.</p>
+      <div id="list"></div>
+    </aside>
+  </section>
+  <section id="sources">
+    <h2>Where the times come from</h2>
+    <p id="coverage"></p>
+    <p>Check <a href="https://www.halifax.ca/transportation/halifax-transit">Halifax Transit</a> for changes and <a href="https://halifax.bibliocommons.com/v2/locations">library hours</a> before leaving. This comparison uses schedules, with no live disruptions, business hours or accessibility checks.</p>
+    <details><summary>How we compare journeys</summary>
+      <p id="limits"></p>
+      <p>We include waits from the time you select, travel, transfers and estimated walks. You can start at a stop already near the meeting place. You may also walk between bays at the same terminal or use one of the short connections listed below. We use only these walks, without pedestrian routing or checks for accessible paths. Adjust your plans for hills, crossings, ferry boarding and your own walking pace.</p>
+      <p>Timetable departures and arrivals show seconds when supplied. A ≈ marks an approximate stop time in the feed. The service date can be the previous day after midnight. Missing trips outside this edition may affect late-night results. A lack of matches only describes the options searched here.</p>
+      <p id="walks"></p>
+      <p>Inspect <a href="./config.json">all meeting places and estimated walks</a> or the <a href="./status.json">edition details</a>. The <a href="https://gtfs.halifax.ca/static/google_transit.zip">official GTFS ZIP</a> lists each trip ID in trips.txt and stop_times.txt. Match its service ID to calendar.txt and calendar_dates.txt. Halifax Transit data used under the <a href="https://data-hrm.hub.arcgis.com/pages/open-data-licence">Halifax Open Data Licence</a>. This independent comparison has no agency affiliation or endorsement.</p>
+    </details>
+    <details><summary>Privacy and sharing</summary>
+      <p>Search and comparison run in this tab. We download the same timetable for every trip. A copied plan includes the selected public stops and times in its link. Opening Halifax Next sends the linked stop, service date and route to that tool, which can check live feeds. The tools can have different schedule editions.</p>
+    </details>
+  </section>
+  <!-- common-use-links -->
+</main>
+<footer><div class="wrap"><a href="https://coolcode.ca/halifaxnext/">Halifax Next</a> · <a href="https://coolcode.ca/transitreceipt/">Transit Receipt</a> · {{ISSUE_LINK}}</div></footer>
+</body></html>

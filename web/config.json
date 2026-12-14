@@ -1,0 +1,32 @@
+{
+  "examples": [
+    {"label":"Mumford + Alderney", "a":"8640", "b":"1074", "time":"12:00"},
+    {"label":"Spring Garden + Bridge", "a":"8336", "b":"7601", "time":"15:30"},
+    {"label":"Two ferry crossings", "a":"1074", "b":"1075", "time":"08:10", "weekday":true}
+  ],
+  "horizonMinutes": 120,
+  "changeMinutes": 5,
+  "places": [
+    {"id":"waterfront","name":"Halifax Ferry Terminal","area":"Halifax waterfront","walk":{"1073":2,"8435":4,"6733":6,"6106":8,"6107":8,"6108":9,"6087":9,"6084":8,"8822":6,"8821":7}},
+    {"id":"central","name":"Halifax Central Library","area":"5440 Spring Garden Road","walk":{"8327":2,"8331":2,"8330":5,"8336":5,"8333":10,"8334":9,"8322":10}},
+    {"id":"alderney","name":"Alderney Gate Public Library","area":"60 Alderney Drive, Dartmouth","walk":{"1074":4,"6063":2,"6064":2,"6030":4,"6028":7,"6029":7}},
+    {"id":"square","name":"Scotia Square","area":"Barrington at Duke, Halifax","walk":{"6107":3,"6108":2,"6087":3,"6106":5,"6084":7,"8435":6,"1073":9}},
+    {"id":"woodlawn","name":"Woodlawn Public Library","area":"Eisener Boulevard, Dartmouth","walk":{"6625":3,"6639":3}},
+    {"id":"woodside","name":"Woodside Ferry Terminal","area":"Dartmouth waterfront","walk":{"1075":2,"8962":4,"8964":4}},
+    {"id":"bridge","name":"Bridge Terminal","area":"Dartmouth","station":"10001","minutes":3,"walk":{}},
+    {"id":"mumford","name":"Mumford Terminal","area":"Halifax","station":"10000","minutes":3,"walk":{}},
+    {"id":"lacewood","name":"Lacewood Terminal","area":"Halifax","station":"10002","minutes":3,"walk":{}},
+    {"id":"penhorn","name":"Penhorn Terminal","area":"Dartmouth","station":"10008","minutes":3,"walk":{}},
+    {"id":"portland","name":"Portland Hills Terminal","area":"Dartmouth","station":"10003","minutes":3,"walk":{}},
+    {"id":"micmac","name":"Micmac Terminal","area":"Dartmouth","station":"10007","minutes":3,"walk":{}},
+    {"id":"sackville","name":"Sackville Terminal","area":"Lower Sackville","station":"10009","minutes":3,"walk":{}},
+    {"id":"cobequid","name":"Cobequid Terminal","area":"Lower Sackville","station":"10005","minutes":3,"walk":{}},
+    {"id":"highfield","name":"Highfield Terminal","area":"Dartmouth","station":"10006","minutes":3,"walk":{}}
+  ],
+  "walkGroups":[
+    {"minutes":2,"stops":["8330","8336"]},
+    {"minutes":7,"stops":["8435","1073"]},
+    {"minutes":6,"stops":["1074","6063","6064","6030"]},
+    {"minutes":6,"stops":["1075","8962","8964"]}
+  ]
+}
