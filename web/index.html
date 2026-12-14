@@ -45,19 +45,26 @@
   <noscript>Enable JavaScript to compare itineraries. The official schedule and transit links are below.</noscript>
   <p id="status" role="status" aria-live="polite">Opening the saved Halifax bus and ferry timetable…</p>
   <section id="results" hidden aria-labelledby="destination">
+    <div class="priority">
+      <label for="sort">Compare by</label>
+      <select id="sort"><option value="time">Earliest meeting</option><option value="fair">Fairer journeys</option></select>
+      <label id="delayLabel" for="delay" hidden>Meet up to</label>
+      <select id="delay" hidden></select>
+      <span id="rule" role="status"></span>
+    </div>
     <article class="choice">
       <div class="summary">
         <div><div id="rank" class="cap"></div><h2 id="destination"></h2><p id="area"></p></div>
         <div class="meet"><span class="cap">Meet at</span><strong id="when"></strong><span id="wait"></span></div>
       </div>
-      <div class="comparison" id="chart"></div><a class="more" href="#places">Compare the other meeting places ↓</a>
+      <div class="comparison" id="chart"></div><p id="tradeoff" hidden></p><a class="more" href="#places">Compare the other meeting places ↓</a>
       <div id="trips"></div>
       <div class="actions"><button type="button" id="share">Copy this plan</button><button type="button" id="print">Print</button>
         <span id="shared" role="status"></span></div>
       <input id="fallback" readonly hidden aria-label="Link to copy">
     </article>
     <aside class="ranking" id="places"><h2>Compare places</h2>
-      <p>Shortest time until both arrive, then lowest combined travel time. Select a place to see the trips.</p>
+      <p>Select a place to see the trips and how long each person waits.</p>
       <div id="list"></div>
     </aside>
   </section>
@@ -67,6 +74,7 @@
     <p>Check <a href="https://www.halifax.ca/transportation/halifax-transit">Halifax Transit</a> for changes and <a href="https://halifax.bibliocommons.com/v2/locations">library hours</a> before leaving. This comparison uses schedules, with no live disruptions, business hours or accessibility checks.</p>
     <details><summary>How we compare journeys</summary>
       <p id="limits"></p>
+      <p>Fairer journeys keeps the earliest meeting at the top. Within the delay you allow, it recommends the smallest wait between the two arrivals. Ties favour earlier meetings, then less total travel time. Compare each person’s change in elapsed time before choosing.</p>
       <p>We include waits from the time you select, travel, transfers and estimated walks. You can start at a stop already near the meeting place. You may also walk between bays at the same terminal or use one of the short connections listed below. We use only these walks, without pedestrian routing or checks for accessible paths. Adjust your plans for hills, crossings, ferry boarding and your own walking pace.</p>
       <p>Timetable departures and arrivals show seconds when supplied. A ≈ marks an approximate stop time in the feed. The service date can be the previous day after midnight. Missing trips outside this edition may affect late-night results. A lack of matches only describes the options searched here.</p>
       <p id="walks"></p>

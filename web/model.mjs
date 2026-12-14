@@ -157,6 +157,16 @@ export function plan(data, config, {a,b,date,time,changes=true,extra=''}) {
   return {rows,start,end,count:places.length,reachable:[left.size,right.size]};
 }
 
+// plan() orders by meeting time, total elapsed time, then place name.
+// Retain that order for tied gaps. Keep the earliest meeting available as a baseline.
+export function fairJourneys(rows, minutes) {
+  if (!Number.isSafeInteger(minutes) || minutes < 0) throw Error('Invalid delay');
+  if (!rows.length) return {rows: [], best: null};
+  const [first,...others]=rows;
+  const rest=others.filter(r=>r.meet-first.meet<=minutes*60).sort((a,b)=>a.gap-b.gap);
+  return {rows:[first,...rest], best:rest.length && rest[0].gap < first.gap ? rest[0] : first};
+}
+
 export function nextURL(stop,day,route){
   const query=new URLSearchParams({stop,date:day});
   if(route) query.set('route',route);

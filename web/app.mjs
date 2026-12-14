@@ -1,4 +1,4 @@
-import {displayTime, localDay, lookup, nextURL, plan, shift} from './model.mjs';
+import {fairJourneys, displayTime, localDay, lookup, nextURL, plan, shift} from './model.mjs';
 
 const $=id=>document.getElementById(id);
 function element(tag,text='',cls=''){
@@ -11,7 +11,7 @@ function duration(seconds) {
   const mins=Math.floor(seconds/60), sec=seconds%60;
   return (sec && !mins?'':mins+' min')+(sec?' '+sec+' s':'');
 }
-let data,config,status,result,inputs,selected;
+let data,config,status,result,inputs,selected,ranking;
 const stopName=id=>data.stops[id][0];
 const stopExists=id=>Object.hasOwn(data.stops,id);
 const clock=sec=>displayTime(sec).replace(/^(\d\d:\d\d):00$/,'$1')+(localDay(sec)!==inputs.date?' (+1 day)':'');
@@ -58,8 +58,15 @@ function journey(item,side){
 
 function show(row,focus=false){
   selected=row.place.id;
-  const index=result.rows.indexOf(row);
-  $('rank').textContent=index===0?'Earliest meeting':'Option '+(index+1)+' of '+result.rows.length;
+  const index=ranking.rows.indexOf(row);
+  const first=result.rows[0];
+  const fair=inputs.sort==='fair';
+  $('rank').textContent=index===0?'Earliest meeting':fair && row===ranking.best?'Smallest wait':'Option '+(index+1)+' of '+ranking.rows.length;
+  $('tradeoff').hidden=!fair;
+  const change=seconds=>seconds===0?'unchanged':duration(Math.abs(seconds))+(seconds<0?' shorter':' longer');
+  $('tradeoff').textContent=index===0
+    ? (ranking.best===first?'This is also the smallest wait within your limit.':'Earliest meeting. Compare '+ranking.best.place.name+' for a shorter wait.')
+    : 'Compared with '+first.place.name+' at '+clock(first.meet)+', meet '+(row.meet===first.meet?'at the same time':duration(row.meet-first.meet)+' later')+'. A · '+change(row.x.time-first.x.time)+'   B · '+change(row.y.time-first.y.time)+'.';
   $('destination').textContent=row.place.name;
   $('area').textContent=row.place.area+' · '+inputs.date;
   $('when').textContent=clock(row.meet);
@@ -98,20 +105,38 @@ function compare(place='',example=false){
     announce(prefix+'No shared place within '+config.horizonMinutes+' minutes. A can reach '+reachable[0]+' and B can reach '+reachable[1]+'. Try another departure, the opposite direction or allow a transfer.',true);
     return;
   }
-  const picked=rows.find(r=>r.place.id===place);
+  const fair=$('sort').value==='fair';
+  inputs.sort=$('sort').value;
+  inputs.delay=Number($('delay').value);
+  $('delayLabel').hidden=$('delay').hidden=!fair;
+  ranking=fair?fairJourneys(rows,inputs.delay):{rows,best:rows[0]};
+  const picked=ranking.rows.find(r=>r.place.id===place);
+  $('rule').textContent=fair
+    ? ranking.rows.length+' of '+rows.length+' shared places within the limit. Earliest pinned, others by shortest wait.'
+    : 'Shortest time until both arrive, then lowest combined travel time.';
   const extraMissing=extra&&!rows.some(r=>r.place.id==='stop-'+extra);
   announce(prefix+rows.length+' of '+count+' places reachable from both stops within '+config.horizonMinutes+' min of '+inputs.time+' · Scheduled trips and estimated walks.'+
-    (extraMissing?' Your extra stop is outside the shared results.':'')+(place&&!picked?' The linked place is unavailable. Showing the earliest meeting.':''));
-  $('list').replaceChildren(...rows.map(row=>{
+    (extraMissing?' Your extra stop is outside the shared results.':'')+(place&&!picked?' The linked place is unavailable within these settings.':''));
+  $('list').replaceChildren(...ranking.rows.map(row=>{
     const button=element('button'),first=element('span','','row');
     first.append(element('span',row.place.name),element('strong',clock(row.meet)));
     button.append(first,element('small','A · '+duration(row.x.time-result.start)+'    B · '+duration(row.y.time-result.start)));
+    if(fair){
+      if(row===rows[0]) button.className='pinned';
+      const badge=row===rows[0]?'Earliest · ':row===ranking.best?'Smallest wait · ':'';
+      button.append(element('small',badge+(row.gap?duration(row.gap)+' wait':'Arrive together')));
+    }
     button.onclick=()=>show(row,true);
     return button;
   }));
   $('results').hidden=false;
-  show(picked||rows[0]);
-  $('list').scrollTop=$('list').querySelector('[aria-pressed=true]').offsetTop-$('list').firstChild.offsetTop;
+  show(picked||ranking.best);
+  const list=$('list');
+  list.scrollTop=0;
+  const active=list.querySelector('[aria-pressed=true]');
+  if(active.getBoundingClientRect().bottom>list.getBoundingClientRect().bottom){
+    list.scrollTop=active.offsetTop-list.firstChild.offsetTop-(fair?list.firstChild.offsetHeight:0);
+  }
 }
 
 function choose(s,example){
@@ -171,11 +196,21 @@ async function start(){
     announce('Press Compare to update these journeys.');
   });
   $('planner').onsubmit=e=>{e.preventDefault();compare()};
+  const delays=(config.delayOptions||[0,5,10,15]).filter(v=>Number.isSafeInteger(v)&&v>=0&&v<=config.horizonMinutes);
+  if(!delays.length) delays.push(0);
+  $('delay').replaceChildren(...delays.map(v=>new Option(v+' min later',v)));
+  $('sort').onchange=$('delay').onchange=()=>compare();
   $('share').onclick=share;
   $('print').onclick=()=>window.print();
   $('planner').hidden=false;
   const readPlan=()=>{
-    const query=new URLSearchParams(location.hash.length>1?location.hash.slice(1):location.search);
+    // Ordinary in-page jumps must not replace the current stop choices.
+    const fragment=location.hash.includes('=');
+    if(!fragment && location.hash && inputs) return;
+    const query=new URLSearchParams(fragment?location.hash.slice(1):location.search);
+    $('sort').value=query.get('sort')==='fair'?'fair':'time';
+    const limit=delays.find(n=>String(n)===query.get('delay'));
+    $('delay').value=limit??(delays.includes(config.defaultDelay)?config.defaultDelay:delays[0]);
     const a=query.get('a')||query.get('stop')||defaults.a;
     choose({a,b:query.get('b')||(defaults.b===a?defaults.a:defaults.b),date:query.get('date')||day,
       extra:query.get('extra'),place:query.get('place'),time:query.get('time')||defaults.time,changes:query.get('changes')!=='false'},!query.size);

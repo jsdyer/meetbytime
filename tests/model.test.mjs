@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {active,departure,displayTime,lookup,nextURL,plan} from '../web/model.mjs';
+import {fairJourneys,active,departure,displayTime,lookup,nextURL,plan} from '../web/model.mjs';
 
 const read = name => JSON.parse(fs.readFileSync(new URL('../web/'+name+'.json', import.meta.url)));
 const data=read('schedule'), config=read('config'), status=read('status');
@@ -87,6 +87,11 @@ test('real Halifax weekday, weekend, overnight and holiday records checked again
   skip:data.sha256!=='410466dc3b002cc46e173ed5d365543564c8575605dc39b586ec80e71a244c09'
 },()=>{
   const top=(date,time='12:00')=>plan(data,config,{a:'8640',b:'1074',date,time}).rows[0];
+  const {rows}=plan(data,config,{a:'8640',b:'1074',date:'2026-12-14',time:'11:50'});
+  const {best}=fairJourneys(rows,10);
+  assert.equal(rows[0].place.name,'Bridge Terminal');
+  assert.equal(best.place.name,'Scotia Square');
+  assert.deepEqual([best.gap,best.meet-rows[0].meet,best.x.time-rows[0].x.time,best.y.time-rows[0].y.time],[0,120,120,1020]);
   const mon=top('2026-12-14');
   assert.equal(mon.place.name,'Scotia Square');
   assert.equal(mon.x.legs[0].trip,'4692023');
@@ -103,4 +108,14 @@ test('real Halifax weekday, weekend, overnight and holiday records checked again
   assert.equal(displayTime(late.x.legs[0].depart),'00:20:00');
   assert.equal(late.y.legs[0].trip,'4698946');
   assert.equal(top('2026-12-25').x.legs[0].trip,'4691906');
+});
+
+test('fairness pins earliest, includes exact cutoff, preserves tied order and handles no improvement',()=>{
+  const a={meet:10,gap:3},b={meet:30,gap:2},c={meet:60,gap:2},d={meet:70,gap:1},e={meet:71,gap:0};
+  const rows=[a,b,c,d,e];
+  assert.deepEqual(fairJourneys(rows,1),{rows:[a,d,b,c],best:d});
+  assert.deepEqual(fairJourneys(rows,0),{rows:[a],best:a});
+  assert.equal(fairJourneys([e,{meet:80,gap:0}],3).best,e);
+  assert.equal(fairJourneys([],5).best,null);
+  assert.throws(()=>fairJourneys(rows,-1));
 });

@@ -39,6 +39,11 @@ def main():
                 assert page.locator('#list button').count() > 1
                 assert page.locator('#trips a').first.get_attribute('href').startswith('https://coolcode.ca/halifaxnext/?stop=')
                 page.screenshot(path=str(screenshots/'desktop.png'))
+                page.select_option('#sort','fair')
+                page.select_option('#delay','10')
+                assert page.locator('#list button.pinned').count()==1
+                assert page.locator('#tradeoff').is_visible()
+                page.select_option('#sort','time')
                 page.locator('#list button').nth(1).click()
                 place = page.locator('#destination').inner_text()
                 page.locator('#share').click()
@@ -50,6 +55,13 @@ def main():
                 page.reload()
                 page.wait_for_selector('#results')
                 assert page.locator('#destination').inner_text()==place
+                if page.locator('#date').get_attribute('min') <= '2026-12-14' <= page.locator('#date').get_attribute('max'):
+                    page.goto(base+'?stop=8640&b=1074&date=2026-12-14&time=11:50&sort=fair&delay=10')
+                    page.wait_for_selector('#results')
+                    if '2026_11_November_20261118' in page.inner_text('#coverage'):
+                        assert page.inner_text('#destination')=='Scotia Square'
+                        assert '17 min longer' in page.inner_text('#tradeoff')
+                        assert 'Bridge Terminal' in page.inner_text('#list .pinned')
                 page.goto(base+'?stop=8330')
                 page.wait_for_selector('#planner')
                 assert page.input_value('#a')=='8330'

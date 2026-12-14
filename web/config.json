@@ -4,6 +4,8 @@
     {"label":"Spring Garden + Bridge", "a":"8336", "b":"7601", "time":"15:30"},
     {"label":"Two ferry crossings", "a":"1074", "b":"1075", "time":"08:10", "weekday":true}
   ],
+  "delayOptions": [0, 2, 5, 10, 15, 20, 30],
+  "defaultDelay": 10,
   "horizonMinutes": 120,
   "changeMinutes": 5,
   "places": [
