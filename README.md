@@ -55,7 +55,7 @@ python3 tests/browser_smoke.py
 python3 -m http.server --directory dist
 ```
 
-Check `web/status.json`, review the updated schedule, and commit the configuration, refreshed files and relevant tests to main. GitHub Pages uses the Actions build at the repository subpath. Do not commit dist. The daily workflow runs at 08:47 UTC or via manual dispatch. It validates the source before writing, then tests and builds before committing the schedule and publishing. Failed checks leave the previous publication in place. The schedule guard checks the two allowlisted workflows weekly. The independent watchdog should check `status.json.retrieved` against a 36-hour limit and review `start` and `through` for actual coverage. Retrieval time cannot extend service dates.
+Check `web/status.json`, review the updated schedule, and commit the configuration, refreshed files and relevant tests to main. GitHub Pages uses the Actions build at the repository subpath. Do not commit dist. The daily workflow runs at 08:47 UTC or via manual dispatch. It validates the source before writing, then tests and builds before committing the schedule and publishing. Failed checks leave the previous publication in place. The schedule guard checks the two allowlisted workflows weekly. The independent watchdog checks `status.json.retrieved` against a 36-hour limit. Review `start` and `through` separately for actual coverage. Retrieval time cannot extend service dates.
 
 ## Privacy
 
